@@ -12,7 +12,7 @@ export function backdropSVG() {
   const arches = [90, 330, 570, 810, 1050].map(x => `
     <path d="M${x} 720 L${x} 300 Q${x + 85} 175 ${x + 170} 300 L${x + 170} 720 L${x + 138} 720 L${x + 138} 315 Q${x + 85} 225 ${x + 32} 315 L${x + 32} 720 Z"
       fill="#0d2233" opacity="0.85"/>`).join('');
-  const bells = [[205, 120, 34], [640, 84, 46], [1085, 132, 30], [430, 66, 22], [880, 58, 20]]
+  const bells = [[205, 104, 30], [640, 40, 30], [1085, 116, 27], [430, 48, 19], [880, 42, 17]]
     .map(([x, y, s]) => `
       <line x1="${x}" y1="0" x2="${x}" y2="${y}" stroke="#3a2c18" stroke-width="5"/>
       <path d="M${x - s} ${y + s * 1.5} Q${x - s * 0.8} ${y} ${x} ${y} Q${x + s * 0.8} ${y} ${x + s} ${y + s * 1.5} L${x + s * 1.15} ${y + s * 1.75} L${x - s * 1.15} ${y + s * 1.75} Z"
@@ -82,16 +82,16 @@ export function heroSVG() {
 // ---------- enemies ----------
 const E = {
   chorister: `
-    <path d="M60 292 L74 140 Q78 96 110 92 Q142 96 146 140 L160 292 Q110 276 60 292 Z" fill="#4a3a63"/>
-    <path d="M74 292 L84 150 Q110 162 136 150 L146 292 Q110 282 74 292 Z" fill="#3a2d4f"/>
-    <ellipse cx="110" cy="66" rx="34" ry="42" fill="#e9e2d0"/>
+    <path d="M60 292 L74 140 Q78 96 110 92 Q142 96 146 140 L160 292 Q110 276 60 292 Z" fill="#7159a3"/>
+    <path d="M74 292 L84 150 Q110 162 136 150 L146 292 Q110 282 74 292 Z" fill="#543f7d"/>
+    <ellipse cx="110" cy="66" rx="34" ry="42" fill="#f4eedd"/>
     <ellipse cx="96" cy="60" rx="7" ry="11" fill="#1c1428"/><ellipse cx="124" cy="60" rx="7" ry="11" fill="#1c1428"/>
     <ellipse cx="110" cy="92" rx="9" ry="14" fill="#1c1428"/>
-    <path d="M78 34 Q110 12 142 34 L136 48 Q110 34 84 48 Z" fill="#2c2140"/>
-    <path d="M146 150 Q182 138 188 104" stroke="#4a3a63" stroke-width="17" fill="none" stroke-linecap="round"/>
-    <path d="M74 150 Q40 168 36 204" stroke="#4a3a63" stroke-width="17" fill="none" stroke-linecap="round"/>
-    <circle cx="189" cy="100" r="8" fill="#e9e2d0"/><circle cx="36" cy="208" r="8" fill="#e9e2d0"/>
-    <path d="M92 176 q6 -14 18 -14 M92 196 q6 -14 18 -14" stroke="#9b7ede" stroke-width="4" fill="none"/>`,
+    <path d="M78 34 Q110 12 142 34 L136 48 Q110 34 84 48 Z" fill="#3d2c5c"/>
+    <path d="M146 150 Q182 138 188 104" stroke="#7159a3" stroke-width="17" fill="none" stroke-linecap="round"/>
+    <path d="M74 150 Q40 168 36 204" stroke="#7159a3" stroke-width="17" fill="none" stroke-linecap="round"/>
+    <circle cx="189" cy="100" r="8" fill="#f4eedd"/><circle cx="36" cy="208" r="8" fill="#f4eedd"/>
+    <path d="M92 176 q6 -14 18 -14 M92 196 q6 -14 18 -14" stroke="#c4aef0" stroke-width="5" fill="none"/>`,
   wraith: `
     <path d="M110 30 Q160 40 158 110 Q156 190 138 292 L122 240 L108 296 L94 242 L80 292 Q62 190 62 110 Q60 40 110 30 Z" fill="#5d7a68" opacity="0.92"/>
     <path d="M110 30 Q160 40 158 110 Q156 190 138 292 L122 240 L110 296 Z" fill="#47604f" opacity="0.8"/>
@@ -103,17 +103,17 @@ const E = {
     <circle cx="18" cy="216" r="11" fill="none" stroke="#c9b183" stroke-width="6"/>
     <circle cx="202" cy="216" r="11" fill="none" stroke="#c9b183" stroke-width="6"/>`,
   gargoyle: `
-    <path d="M52 292 L60 170 Q62 120 110 114 Q158 120 160 170 L168 292 Z" fill="#5a6672"/>
-    <path d="M60 170 Q30 110 14 60 Q58 78 78 128 Z" fill="#46525e"/>
-    <path d="M160 170 Q190 110 206 60 Q162 78 142 128 Z" fill="#46525e"/>
-    <circle cx="110" cy="84" r="42" fill="#6b7885"/>
-    <path d="M76 58 L58 22 L92 44 Z" fill="#46525e"/><path d="M144 58 L162 22 L128 44 Z" fill="#46525e"/>
-    <circle cx="94" cy="80" r="6" fill="#ffb347"/><circle cx="126" cy="80" r="6" fill="#ffb347"/>
+    <path d="M52 292 L60 170 Q62 120 110 114 Q158 120 160 170 L168 292 Z" fill="#93a3b1"/>
+    <path d="M60 170 Q30 110 14 60 Q58 78 78 128 Z" fill="#6e7f8f"/>
+    <path d="M160 170 Q190 110 206 60 Q162 78 142 128 Z" fill="#6e7f8f"/>
+    <circle cx="110" cy="84" r="42" fill="#aebcc8"/>
+    <path d="M76 58 L58 22 L92 44 Z" fill="#6e7f8f"/><path d="M144 58 L162 22 L128 44 Z" fill="#6e7f8f"/>
+    <circle cx="94" cy="80" r="7" fill="#ffb347"/><circle cx="126" cy="80" r="7" fill="#ffb347"/>
     <path d="M88 108 Q110 122 132 108 L124 124 L110 112 L96 124 Z" fill="#39434d"/>
-    <path d="M70 150 L96 196 L82 232" stroke="#39434d" stroke-width="4" fill="none"/>
-    <path d="M140 140 L122 186 L146 220" stroke="#39434d" stroke-width="4" fill="none"/>
-    <path d="M62 200 Q30 224 30 262" stroke="#5a6672" stroke-width="20" fill="none" stroke-linecap="round"/>
-    <path d="M158 200 Q190 224 190 262" stroke="#5a6672" stroke-width="20" fill="none" stroke-linecap="round"/>
+    <path d="M70 150 L96 196 L82 232" stroke="#39434d" stroke-width="5" fill="none"/>
+    <path d="M140 140 L122 186 L146 220" stroke="#39434d" stroke-width="5" fill="none"/>
+    <path d="M62 200 Q30 224 30 262" stroke="#93a3b1" stroke-width="20" fill="none" stroke-linecap="round"/>
+    <path d="M158 200 Q190 224 190 262" stroke="#93a3b1" stroke-width="20" fill="none" stroke-linecap="round"/>
     <path d="M84 292 l6 -22 M110 292 l0 -24 M136 292 l-6 -22" stroke="#39434d" stroke-width="6"/>`,
   moth: `
     <ellipse cx="52" cy="120" rx="52" ry="86" fill="#c9a86a" transform="rotate(-28 52 120)"/>
@@ -130,15 +130,15 @@ const E = {
     <circle cx="38" cy="18" r="7" fill="#c9a86a"/><circle cx="182" cy="18" r="7" fill="#c9a86a"/>
     <path d="M98 102 Q110 110 122 102" stroke="#2a1c10" stroke-width="4" fill="none" stroke-linecap="round"/>`,
   acolyte: `
-    <path d="M58 292 L70 146 Q74 100 110 96 Q146 100 150 146 L162 292 Q110 278 58 292 Z" fill="#2e5e5a"/>
-    <path d="M70 292 L80 156 Q110 168 140 156 L150 292 Q110 284 70 292 Z" fill="#234a47"/>
+    <path d="M58 292 L70 146 Q74 100 110 96 Q146 100 150 146 L162 292 Q110 278 58 292 Z" fill="#3f8a82"/>
+    <path d="M70 292 L80 156 Q110 168 140 156 L150 292 Q110 284 70 292 Z" fill="#2c6660"/>
     <circle cx="110" cy="70" r="35" fill="#b8c9bd"/>
     <path d="M72 76 Q70 26 110 22 Q150 26 148 76 L134 58 Q110 44 86 58 Z" fill="#1d3d3a"/>
     <circle cx="96" cy="72" r="5" fill="#12302c"/><circle cx="124" cy="72" r="5" fill="#12302c"/>
     <path d="M96 94 Q110 88 124 94" stroke="#5d7a6e" stroke-width="4" fill="none" stroke-linecap="round"/>
     ${[0, 1, 2, 3, 4].map(i => `<path d="M${72 + i * 19} 292 q4 -34 -2 -58" stroke="#6fd3e7" stroke-width="5" fill="none" opacity="0.65"/>`).join('')}
-    <path d="M148 150 Q184 142 192 108" stroke="#2e5e5a" stroke-width="17" fill="none" stroke-linecap="round"/>
-    <path d="M72 150 Q38 170 36 206" stroke="#2e5e5a" stroke-width="17" fill="none" stroke-linecap="round"/>
+    <path d="M148 150 Q184 142 192 108" stroke="#3f8a82" stroke-width="17" fill="none" stroke-linecap="round"/>
+    <path d="M72 150 Q38 170 36 206" stroke="#3f8a82" stroke-width="17" fill="none" stroke-linecap="round"/>
     <circle cx="193" cy="104" r="8" fill="#b8c9bd"/><circle cx="36" cy="210" r="8" fill="#b8c9bd"/>
     <circle cx="110" cy="180" r="15" fill="none" stroke="#6fd3e7" stroke-width="4"/>
     <path d="M110 168 v24 M98 180 h24" stroke="#6fd3e7" stroke-width="4"/>`,
@@ -155,14 +155,14 @@ const E = {
     <path d="M110 188 v34 M96 204 h28" stroke="#d9a441" stroke-width="6"/>
     <rect x="70" y="140" width="80" height="12" rx="5" fill="#d9a441"/>`,
   widow: `
-    <path d="M56 292 L70 148 Q76 98 110 94 Q144 98 150 148 L164 292 Q110 276 56 292 Z" fill="#26222e"/>
-    <path d="M70 292 L82 158 Q110 170 138 158 L150 292 Q110 284 70 292 Z" fill="#1a1722"/>
+    <path d="M56 292 L70 148 Q76 98 110 94 Q144 98 150 148 L164 292 Q110 276 56 292 Z" fill="#4a4258"/>
+    <path d="M70 292 L82 158 Q110 170 138 158 L150 292 Q110 284 70 292 Z" fill="#332c40"/>
     <circle cx="110" cy="68" r="34" fill="#e6d7c8"/>
     <path d="M72 88 Q66 24 110 20 Q154 24 148 88 L150 150 Q128 118 110 118 Q92 118 70 150 Z" fill="#14111c" opacity="0.92"/>
-    <circle cx="97" cy="70" r="4.5" fill="#26222e"/><circle cx="123" cy="70" r="4.5" fill="#26222e"/>
+    <circle cx="97" cy="70" r="4.5" fill="#4a4258"/><circle cx="123" cy="70" r="4.5" fill="#4a4258"/>
     <path d="M100 92 Q110 87 120 92" stroke="#8a4a5a" stroke-width="4" fill="none" stroke-linecap="round"/>
-    <path d="M148 152 Q188 140 196 104" stroke="#26222e" stroke-width="17" fill="none" stroke-linecap="round"/>
-    <path d="M72 152 Q34 170 30 210" stroke="#26222e" stroke-width="17" fill="none" stroke-linecap="round"/>
+    <path d="M148 152 Q188 140 196 104" stroke="#4a4258" stroke-width="17" fill="none" stroke-linecap="round"/>
+    <path d="M72 152 Q34 170 30 210" stroke="#4a4258" stroke-width="17" fill="none" stroke-linecap="round"/>
     <circle cx="197" cy="100" r="8" fill="#e6d7c8"/><circle cx="30" cy="214" r="8" fill="#e6d7c8"/>
     <path d="M196 100 L196 140" stroke="#c9b183" stroke-width="4"/>
     <path d="M182 162 Q184 142 196 142 Q208 142 210 162 L214 170 L178 170 Z" fill="#8a6420" stroke="#d9a441" stroke-width="2.5"/>
