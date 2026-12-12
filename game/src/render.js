@@ -101,14 +101,17 @@ function combatHTML(G) {
 
   const hand = c.hand.map((entry, i) => {
     const n = c.hand.length;
-    const rot = (i - (n - 1) / 2) * 4.2;
-    const lift = Math.abs(i - (n - 1) / 2) * 7;
+    // A gentle fan, never an overlap: every card's name, cost and rules text
+    // stays fully readable, and a big hand shrinks instead of covering itself.
+    const rot = (i - (n - 1) / 2) * 1.6;
+    const lift = Math.abs(i - (n - 1) / 2) * 3;
+    const cw = n <= 5 ? 140 : Math.max(102, Math.floor(716 / n));
     return cardHTML(entry, {
       action: `card:${i}`,
       selected: G.selected === i,
       playable: canPlay(c, entry),
       disabled: !canPlay(c, entry),
-      style: `transform:rotate(${rot}deg) translateY(${lift}px);z-index:${i + 1}`,
+      style: `--cw:${cw}px;transform:rotate(${rot}deg) translateY(${lift}px);z-index:${i + 1}`,
     });
   }).join('');
 
@@ -181,12 +184,16 @@ function floatersFor(G, who) {
 }
 
 // ---------- map ----------
+// The tower unrolls left to right, floor 1 to the Bellmother, so every room
+// node can be big, every road thick, and the whole run readable at a glance:
+// which rooms you walked, which you may enter now, and what a wrong turn
+// costs you (an elite, a mystery) before you commit to it.
 function mapHTML(G) {
   const { run } = G;
   const avail = new Set(availableNodes(run).map(n => n.id));
   const pos = n => ({
-    x: 17 + n.col * 22,                       // percent across
-    y: 93.5 - n.row * 8.55,                      // percent down (boss at top)
+    x: 5.5 + n.row * 8.9,                     // percent across (boss at right)
+    y: 16 + n.col * 22.5,                     // percent down, four lanes
   });
   const lines = run.map.nodes.flatMap(n => n.children.map(cid => {
     const a = pos(n), b = pos(run.map.nodes[cid]);
@@ -212,13 +219,13 @@ function mapHTML(G) {
   return `<section class="screen map-screen">
     <div class="map-head">
       <h2>${run.nodeId === null ? 'The tower is drowning. Climb.' : 'Choose your next room'}</h2>
-      <p>Every path ends at the ninth bell. Draft a deck on the way up — or don’t come back down.</p>
+      <p class="map-stats">11 floors · 32 cards · 10 relics · 1 Bellmother</p>
       <div class="legend">${legend}</div>
     </div>
     <div class="map-board">
       <svg class="map-lines" width="100%" height="100%">${lines}</svg>
       ${Array.from({length: 11}, (_, r) =>
-        `<span class="map-floor-label" style="top:${93.5 - r * 8.55}%">F${r + 1}</span>`).join('')}
+        `<span class="map-floor-label" style="left:${5.5 + r * 8.9}%">F${r + 1}</span>`).join('')}
       ${nodes}
     </div>
   </section>`;
