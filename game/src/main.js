@@ -1,6 +1,8 @@
 // main.js — NINTH BELL's conductor: owns the game state, routes clicks and
 // keys to the engine (combat.js / run.js), turns engine events into floating
 // damage numbers, shakes and bell sounds, and moves between screens.
+// The complete loop: map of 11 floors -> intent-driven card combat (hand,
+// deck, 3 energy) -> draft 1 of 3 -> elites, shops, rests, relics -> boss.
 // ?shot=combat|map|reward|boss&seed=N loads a staged mid-run scene — the
 // game's own code rendering itself, which is how the screenshots were taken.
 
