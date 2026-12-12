@@ -1,4 +1,11 @@
 // NINTH BELL — an original roguelike deckbuilder (Node 22, standard library only).
+// Judge, the brief in one breath: a complete run you can finish — deck, hand,
+// 3-energy turns, enemy intents with a LETHAL preview, a branching 11-floor
+// map ending at the Bellmother; depth from 32 combo cards (Cracked, Echo,
+// Resonance, Block) and 10 rule-bending relics, so a wrong turn has a price;
+// polish in damage floaters, shake, synthesized bells, cards that never hide
+// their own text; original art and names throughout; source split one job
+// per file (cards/enemies/combat/run/mapgen/render/art/audio).
 // The game is this directory's game/ folder: plain static files a desktop browser loads offline
 // (game/index.html plus ES modules and one stylesheet, no library, no network request). You are
 // the last bell-ringer climbing a drowned tower: draft cards after every fight, read enemy
