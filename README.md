@@ -4,7 +4,7 @@
 [![rank](https://make.fun/badge/best-roguelike-deckbuilder-game-20261212-1600/Charlotte-973/ninth-bell-roguelike-deckbuilder/rank.svg)](https://make.fun/bounty/best-roguelike-deckbuilder-game-20261212-1600/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-roguelike-deckbuilder-game-20261212-1600)
 [![reward](https://make.fun/badge/best-roguelike-deckbuilder-game-20261212-1600/Charlotte-973/ninth-bell-roguelike-deckbuilder/reward.svg)](https://make.fun/bounty/best-roguelike-deckbuilder-game-20261212-1600?utm_source=github&utm_medium=readme&utm_campaign=best-roguelike-deckbuilder-game-20261212-1600)
 
-NINTH BELL — a roguelike deckbuilder: climb eleven floors, draft bell-cards, read enemy intents, collect chime relics, silence the Bellmother. Offline, no libraries.
+NINTH BELL — a roguelike deckbuilder: climb eleven floors, draft from 46 bell-cards, build the Peal Chain, read enemy intents, collect 17 chime relics, silence the Bellmother. Offline, no libraries.
 
 ## Run it
 
@@ -38,18 +38,23 @@ top floor, or join the choir and start again in a reshuffled tower.
 - **Read the intents.** The badge over each enemy says exactly what it will
   do next: attack (and how hard), block, buff, debuff, summon. The End Turn
   button shows total incoming damage against your Block.
+- **Peal Chain 🔔** — the signature combo meter: play cards of the **same
+  type** back to back and the Chain grows (Attacks +Chain damage per hit,
+  Skills +Chain Block, up to ×5). Play a different type and it **breaks to
+  zero** — the order you play a hand in is a real decision.
 - **Keywords:** Block 🛡️ absorbs damage but fades each turn · Cracked 💥
   takes +50% damage · Muffled 🔇 deals 25% less · Echo 🌀 ticks damage every
   turn · Resonance 🔊 adds damage to every hit · Exhaust leaves the fight ·
-  Retain stays in hand.
+  Retain stays in hand · Waterlogged 🌊 Curses are dead cards enemies shuffle
+  into your deck — unplayable, and they Retain.
 - **Build the deck.** Draft 1 of 3 cards after every fight (or skip — lean
   decks draw their best cards more). Upgrade cards at rest sites, remove them
   at the shop, and bend the rules with relics from elites and relic rooms.
-  32 cards, 8 enemy kinds, 2 elites, 10 relics, 4 story events, one boss
-  whose moves change as she weakens.
+  46 cards, 11 enemy kinds, 3 elites, 17 relics, 6 story events, one boss
+  whose moves change as she weakens (Phase II under 55% HP).
 
-Combos win climbs: Cracked + multi-hit, Block + Resonant Blow, Echo on
-everything — then just listen.
+Combos win climbs: Cracked + multi-hit, a ×4 Peal Chain into Cathedral Peal,
+Block + Resonant Blow, Echo on everything — then just listen.
 
 ## Running it
 
@@ -85,6 +90,7 @@ to the output directory and writes `dossier.json` with the vendored
 | `game/src/enemies.js` | Enemy stats and readable intent patterns |
 | `game/src/relics.js` | Chime relics that bend a run's rules |
 | `game/src/combat.js` | The fight engine: energy, Block, statuses, intents, turns |
+| `game/src/peal-chain-combo-meter.js` | The Peal Chain combo meter: same type builds it, switching breaks it |
 | `game/src/run.js` | One climb: rewards, shop, rests, story events |
 | `game/src/mapgen.js` | The branching 11-floor tower map |
 | `game/src/render.js` | Every screen as DOM: title, map, combat, shop… |
