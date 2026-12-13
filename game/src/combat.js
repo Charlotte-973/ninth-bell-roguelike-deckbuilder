@@ -1,10 +1,11 @@
 // combat.js — the fight engine: energy, hands, Block, statuses, enemy
-// intents and turn order. It mutates the run/combat state and returns a list
+// intents, the Peal Chain combo meter and turn order. It mutates the run/combat state and returns a list
 // of events (damage dealt, Block gained, deaths…) that main.js turns into
 // floating numbers, shakes and sounds. No DOM in here.
 
 import { cardOf, isExhaust, isRetain } from './cards.js';
 import { ENEMIES } from './enemies.js';
+import { newChain, advanceChain, chainBonus, CHAIN_MAX } from './peal-chain-combo-meter.js';
 
 let uidCounter = 1;
 
@@ -25,13 +26,16 @@ export function startCombat(run, enemyIds, rng) {
     enemies: enemyIds.map(id => makeEnemy(id, rng)),
     drawPile: rng.shuffle(run.deck.map(e => ({ ...e }))),
     hand: [], discardPile: [], exhaustPile: [],
-    energy: 3, maxEnergy: 3, turn: 0,
+    energy: 3, maxEnergy: run.relics.includes('fourth-rope') ? 4 : 3, turn: 0,
+    chain: newChain(run.relics.includes('metronome-heart') ? 2 : 0),
+    chainBonusNow: 0,
     player: { block: 0, statuses: { resonance: 0, muffled: 0, swaying: 0, echo: 0, cracked: 0 } },
     powers: [], log: [], over: false, won: false,
   };
   if (run.relics.includes('brass-ear')) c.player.block += 6;
   if (run.relics.includes('iron-clapper')) c.player.statuses.resonance += 1;
   if (run.relics.includes('echo-jar')) for (const e of c.enemies) e.statuses.echo += 3;
+  if (run.relics.includes('undertow-bell')) for (const e of c.enemies) e.statuses.cracked += 1;
   for (const e of c.enemies) chooseIntent(e, rng, true);
   beginPlayerTurn(run, c, rng, true);
   return c;
@@ -58,6 +62,8 @@ export function drawCards(c, n, events) {
 
 function beginPlayerTurn(run, c, rng, first = false) {
   c.turn++;
+  if (!first) c.chain = newChain(0); // the peal resets; rebuild it in order
+  c.chainBonusNow = 0;
   const events = [];
   if (!run.relics.includes('pilgrim-bell')) c.player.block = 0;
   // Echo ticks on the player, then fades by one.
@@ -69,6 +75,12 @@ function beginPlayerTurn(run, c, rng, first = false) {
   for (const p of c.powers) {
     if (p === 'tolling-stance') gainBlock(run, c, 4, events);
     if (p === 'tolling-stance+') gainBlock(run, c, 6, events);
+    if (p === 'rising-tide') {
+      c.player.statuses.resonance += 1;
+      events.push({ kind: 'status', who: 'player', status: 'resonance', amount: 1 });
+    }
+    if (p === 'metronome') c.chain.value = Math.min(CHAIN_MAX, c.chain.value + 2);
+    if (p === 'metronome+') c.chain.value = Math.min(CHAIN_MAX, c.chain.value + 3);
   }
   const extraDraw = c.powers.filter(p => p === 'perfect-pitch').length;
   drawCards(c, 5 + extraDraw + (first && run.relics.includes('moth-lantern') ? 1 : 0), events);
@@ -117,14 +129,15 @@ function hurtEnemy(c, enemy, raw, events) {
 
 /** Damage one hit from the player, with Resonance/Muffled/Cracked folded in. */
 function playerHit(run, c, enemy, base, events) {
-  let dmg = base + c.player.statuses.resonance;
+  let dmg = base + c.player.statuses.resonance + (c.chainBonusNow || 0);
   if (c.player.statuses.muffled > 0) dmg = Math.floor(dmg * 0.75);
   if (enemy.statuses.cracked > 0) dmg = Math.floor(dmg * 1.5);
   return hurtEnemy(c, enemy, Math.max(0, dmg), events);
 }
 
 export function canPlay(c, entry) {
-  return !c.over && cardOf(entry).cost <= c.energy;
+  const card = cardOf(entry);
+  return !c.over && card.type !== 'Curse' && card.cost <= c.energy;
 }
 
 /** Play hand[handIdx] at targetUid (or null). Returns events, or null if illegal. */
@@ -132,7 +145,7 @@ export function playCard(run, c, handIdx, targetUid, rng) {
   const entry = c.hand[handIdx];
   if (!entry) return null;
   const card = cardOf(entry);
-  if (card.cost > c.energy || c.over) return null;
+  if (card.type === 'Curse' || card.cost > c.energy || c.over) return null;
   const target = c.enemies.find(e => e.uid === targetUid && !e.dead)
     || c.enemies.find(e => !e.dead);
   if (card.target === 'enemy' && !target) return null;
@@ -140,6 +153,12 @@ export function playCard(run, c, handIdx, targetUid, rng) {
   const events = [{ kind: 'play', name: card.name, type: card.type }];
   c.energy -= card.cost;
   c.hand.splice(handIdx, 1);
+  // The Peal Chain: same type as last card grows it, switching breaks it.
+  const chainValue = advanceChain(c.chain, card.type,
+    c.powers.includes('bellfounders-oath'));
+  c.chainBonusNow = card.type === 'Attack'
+    ? chainBonus(chainValue, run.relics.includes('cracked-clapper') ? 1 : 0) : 0;
+  if (chainValue > 0) events.push({ kind: 'chain', value: chainValue });
 
   let lastDmg = null; // for {hits:n}
   for (const op of card.ops) {
@@ -161,7 +180,9 @@ export function playCard(run, c, handIdx, targetUid, rng) {
         playerHit(run, c, target, op.bonusIfCracked, events);
       }
     } else if (op.block !== undefined) {
-      gainBlock(run, c, op.block, events);
+      const chainBlock = card.type === 'Skill'
+        ? chainBonus(c.chain.value, run.relics.includes('cracked-clapper') ? 1 : 0) : 0;
+      gainBlock(run, c, op.block + chainBlock, events);
     } else if (op.blockPerEnemy !== undefined) {
       gainBlock(run, c, op.blockPerEnemy * c.enemies.filter(e => !e.dead).length, events);
     } else if (op.draw !== undefined) {
@@ -184,6 +205,40 @@ export function playCard(run, c, handIdx, targetUid, rng) {
     } else if (op.resonance !== undefined) {
       c.player.statuses.resonance += op.resonance;
       events.push({ kind: 'status', who: 'player', status: 'resonance', amount: op.resonance });
+    } else if (op.dmgChain !== undefined) {
+      if (target && !target.dead && c.chain.value > 0) {
+        const saved = c.chainBonusNow; c.chainBonusNow = 0;
+        playerHit(run, c, target, op.dmgChain * c.chain.value, events);
+        c.chainBonusNow = saved;
+      }
+    } else if (op.blockChain !== undefined) {
+      if (c.chain.value > 0) gainBlock(run, c, op.blockChain * c.chain.value, events);
+    } else if (op.gainChain !== undefined) {
+      c.chain.value = Math.min(CHAIN_MAX, c.chain.value + op.gainChain);
+      events.push({ kind: 'chain', value: c.chain.value });
+    } else if (op.drawIfChain !== undefined) {
+      if (c.chain.value >= op.drawIfChain) drawCards(c, 1, events);
+    } else if (op.selfHurt !== undefined) {
+      hurtPlayer(run, c, op.selfHurt, events, true);
+    } else if (op.curseDiscard !== undefined) {
+      for (let i = 0; i < op.curseDiscard; i++) c.discardPile.push({ id: 'waterlogged', up: false });
+      events.push({ kind: 'curse', amount: op.curseDiscard });
+    } else if (op.purgeCurse !== undefined) {
+      const i = c.hand.findIndex(e => cardOf(e).type === 'Curse');
+      if (i >= 0) {
+        c.exhaustPile.push(c.hand.splice(i, 1)[0]);
+        c.energy += 1;
+        events.push({ kind: 'energy', amount: 1 });
+      }
+    } else if (op.dmgAllPerExhaust !== undefined) {
+      const base = op.dmgAllPerExhaust * c.exhaustPile.length;
+      const saved = c.chainBonusNow; c.chainBonusNow = 0;
+      for (const e of c.enemies.filter(e => !e.dead)) playerHit(run, c, e, base, events);
+      c.chainBonusNow = saved;
+    } else if (op.cleanse !== undefined) {
+      c.player.statuses.muffled = 0;
+      c.player.statuses.swaying = 0;
+      events.push({ kind: 'status', who: 'player', status: 'immune', amount: 0 });
     } else if (op.power !== undefined) {
       c.powers.push(op.power);
       events.push({ kind: 'power', power: op.power });
@@ -191,8 +246,20 @@ export function playCard(run, c, handIdx, targetUid, rng) {
     if (c.over) break;
   }
 
-  if (isExhaust(entry)) c.exhaustPile.push(entry);
-  else c.discardPile.push(entry);
+  c.chainBonusNow = 0;
+  if (isExhaust(entry)) {
+    c.exhaustPile.push(entry);
+    if (run.relics.includes('salt-pouch') && run.hp > 0) {
+      const healed = Math.min(run.maxHp - run.hp, 2);
+      run.hp += healed;
+      if (healed > 0) events.push({ kind: 'heal', who: 'player', amount: healed });
+    }
+  } else c.discardPile.push(entry);
+  // Funeral Drum: every 3rd card this turn tolls for everyone.
+  if (run.relics.includes('funeral-drum') && !c.over && c.chain.played % 3 === 0) {
+    for (const e of c.enemies.filter(e => !e.dead)) hurtEnemy(c, e, 4, events);
+    events.push({ kind: 'chain', value: c.chain.value });
+  }
   return events;
 }
 
@@ -273,6 +340,11 @@ function actOnIntent(run, c, enemy, rng, events) {
       events.push({ kind: 'heal', who: enemy.uid, amount: healed });
       break;
     }
+    case 'curse': {
+      for (let i = 0; i < (move.n || 1); i++) c.discardPile.push({ id: 'waterlogged', up: false });
+      events.push({ kind: 'curse', amount: move.n || 1 });
+      break;
+    }
     case 'summon': {
       if (c.enemies.filter(e => !e.dead).length < 3) {
         const summoned = makeEnemy(move.id, rng);
@@ -324,6 +396,7 @@ export function intentDisplay(enemy) {
     case 'debuff': return { icon: '⬇️', text: `${m.n}`, label: m.label };
     case 'heal': return { icon: '💚', text: `${m.n}`, label: m.label };
     case 'summon': return { icon: '👥', text: '', label: m.label };
+    case 'curse': return { icon: '🌊', text: `Curse ×${m.n || 1}`, label: m.label, danger: true };
     default: return { icon: '?', text: '', label: m.label || '' };
   }
 }
