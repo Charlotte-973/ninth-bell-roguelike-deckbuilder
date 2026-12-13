@@ -2,7 +2,9 @@
 // A move is an intent the player can read before ending the turn:
 //   {kind:'attack', dmg, hits}  {kind:'block', n}  {kind:'buff', status, n}
 //   {kind:'debuff', status, n}  {kind:'attackDebuff', dmg, status, n}
-//   {kind:'summon', id}  {kind:'heal', n}
+//   {kind:'summon', id}  {kind:'heal', n}  {kind:'curse', n} (Waterlogged
+//   curses shuffled into your discard — dead weight that Retains in hand)
+// 11 enemy kinds in all: 7 regulars, 3 elites, and the Bellmother.
 // `weight` steers the random pick; `first` forces an opener; `noRepeat`
 // caps how often the same move can chain. Boss moves can gate on `below`
 // (fraction of max HP) so the fight changes as it goes.
@@ -73,6 +75,34 @@ export const ENEMIES = {
       { kind: 'attack', dmg: 5, hits: 2, weight: 2, label: 'Widow’s Knitting' },
     ],
   },
+  'drowned-bellringer': {
+    name: 'Drowned Bellringer', hp: [32, 38], art: 'bellringer', scale: 1.05,
+    flavor: 'He still pulls the rope. The rope still pulls back.',
+    moves: [
+      { kind: 'curse', n: 1, weight: 2, first: true, noRepeat: 2, label: 'Waterlogged!' },
+      { kind: 'attack', dmg: 10, weight: 3, label: 'Dead Pull' },
+      { kind: 'attack', dmg: 5, hits: 2, weight: 2, label: 'Slack and Snap' },
+    ],
+  },
+  'cistern-leech': {
+    name: 'Cistern Leech', hp: [26, 32], art: 'leech', scale: 0.95,
+    flavor: 'It drinks the tower’s tears and asks for seconds.',
+    moves: [
+      { kind: 'attackDebuff', dmg: 6, status: 'echo', n: 3, weight: 2, first: true, label: 'Latch On' },
+      { kind: 'heal', n: 9, weight: 2, noRepeat: 2, label: 'Drink Deep' },
+      { kind: 'attack', dmg: 9, weight: 3, label: 'Thrash' },
+    ],
+  },
+  'choirmaster': {
+    name: 'The Choirmaster', hp: [62, 70], art: 'choirmaster', scale: 1.3, elite: true,
+    flavor: 'Every voice in the tower takes its cue from his raised hand.',
+    moves: [
+      { kind: 'summon', id: 'hollow-chorister', weight: 2, first: true, noRepeat: 1, label: 'Raise the Choir' },
+      { kind: 'attack', dmg: 6, hits: 3, weight: 3, label: 'Staccato' },
+      { kind: 'curse', n: 1, weight: 2, noRepeat: 2, label: 'A Drowned Verse' },
+      { kind: 'buff', status: 'resonance', n: 2, weight: 1, noRepeat: 2, label: 'Crescendo' },
+    ],
+  },
   'bellmother': {
     name: 'THE BELLMOTHER', hp: [138, 138], art: 'bellmother', scale: 1.9, boss: true,
     flavor: 'The ninth bell was never cast. She cast herself.',
@@ -89,14 +119,16 @@ export const ENEMIES = {
 
 // Encounter tables by map row depth (0 = ground floor).
 export function encounterFor(row, elite, rng) {
-  if (elite) return [rng.pick(['iron-confessor', 'bell-widow'])];
+  if (elite) return [rng.pick(['iron-confessor', 'bell-widow', 'choirmaster'])];
   const early = [['hollow-chorister'], ['rope-wraith'], ['moth-cantor', 'moth-cantor'],
-    ['hollow-chorister', 'moth-cantor']];
+    ['hollow-chorister', 'moth-cantor'], ['cistern-leech']];
   const mid = [['cracked-gargoyle'], ['drowned-acolyte', 'moth-cantor'],
     ['rope-wraith', 'hollow-chorister'], ['cracked-gargoyle', 'moth-cantor'],
-    ['drowned-acolyte', 'drowned-acolyte']];
+    ['drowned-acolyte', 'drowned-acolyte'], ['drowned-bellringer'],
+    ['cistern-leech', 'moth-cantor']];
   const late = [['cracked-gargoyle', 'rope-wraith'], ['drowned-acolyte', 'hollow-chorister', 'moth-cantor'],
-    ['cracked-gargoyle', 'drowned-acolyte'], ['rope-wraith', 'rope-wraith', 'moth-cantor']];
+    ['cracked-gargoyle', 'drowned-acolyte'], ['rope-wraith', 'rope-wraith', 'moth-cantor'],
+    ['drowned-bellringer', 'cistern-leech'], ['drowned-bellringer', 'hollow-chorister']];
   const table = row <= 2 ? early : row <= 6 ? mid : late;
   return rng.pick(table).slice();
 }
