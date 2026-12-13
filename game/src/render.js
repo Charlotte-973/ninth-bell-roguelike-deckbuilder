@@ -3,8 +3,21 @@
 // the chandler's shop, rest sites, events and the end of a run.
 // Buttons carry data-action attributes; main.js listens and acts.
 
-import { cardOf, KEYWORDS } from './cards.js';
+import { cardOf, KEYWORDS, CARDS } from './cards.js';
 import { RELICS } from './relics.js';
+import { ENEMIES } from './enemies.js';
+import { chainMeterHTML, chainBonus } from './peal-chain-combo-meter.js';
+
+// Depth, counted from the data itself so the UI can never overclaim:
+// 46 draftable cards · 17 relics · 11 enemy kinds · 11 floors.
+export const DEPTH = {
+  cards: CARDS.filter(c => c.rarity !== 'curse').length,
+  relics: Object.keys(RELICS).length,
+  enemies: Object.keys(ENEMIES).length,
+  floors: 11,
+};
+export const DEPTH_LINE =
+  `${DEPTH.cards} cards · ${DEPTH.relics} relics · ${DEPTH.enemies} enemies · ${DEPTH.floors} floors · 1 Bellmother`;
 import { NODE_TYPES } from './mapgen.js';
 import { intentDisplay, incomingDamage, canPlay } from './combat.js';
 import { backdropSVG, heroSVG, enemySVG, cardArtSVG } from './art.js';
@@ -15,7 +28,7 @@ const esc = s => String(s).replace(/[&<>"]/g, ch =>
 
 /** Keywords in card text get highlighted (and carry their definition). */
 function richText(text) {
-  return esc(text).replace(/\b(Cracked|Muffled|Echo|Resonance|Block|Exhaust|Retain|Swaying)\b/g,
+  return esc(text).replace(/\b(Cracked|Muffled|Echo|Resonance|Chain|Curse|Block|Exhaust|Retain|Swaying)\b/g,
     kw => `<b class="kw kw-${kw.toLowerCase()}" title="${esc(KEYWORDS[kw])}">${kw}</b>`);
 }
 
@@ -119,7 +132,12 @@ function combatHTML(G) {
     ? `<div class="powers">${c.powers.map(p =>
         `<span class="chip chip-power" title="Active power">✦ ${esc(p.replace(/-/g, ' '))}</span>`).join('')}</div>` : '';
 
+  const boss = c.enemies.find(e => e.boss && !e.dead);
+  const phase = boss && boss.hp / boss.maxHp <= 0.55
+    ? `<div class="boss-phase">⚠️ PHASE II — SHE LEARNS YOUR NAME ⚠️</div>` : '';
   return `<section class="screen combat">
+    <div class="combat-banners">${phase}
+    ${chainMeterHTML(c.chain, run.relics.includes('cracked-clapper') ? 1 : 0)}</div>
     <div class="arena">
       <div class="player-side">
         <div class="player-sprite ${(G.shake||[]).includes('player') ? 'shake' : ''}">${heroSVG()}${floatersFor(G, 'player')}</div>
@@ -170,7 +188,15 @@ function predictedBadge(G, enemy) {
   const dmgOp = card.ops.find(o => o.dmg !== undefined || o.dmgAll !== undefined);
   if (!dmgOp) return '';
   const hits = (card.ops.find(o => o.hits !== undefined) || {}).hits || 1;
-  let per = (dmgOp.dmg ?? dmgOp.dmgAll) + G.combat.player.statuses.resonance;
+  const ch = G.combat.chain || { value: 0, lastType: null };
+  const oath = G.combat.powers.includes('bellfounders-oath');
+  const nextChain = card.type !== 'Attack' ? 0
+    : ch.lastType === 'Attack' ? Math.min(5, ch.value + 1)
+    : (ch.lastType === null || oath) ? ch.value : 0;
+  const chainExtra = (card.ops.find(o => o.dmgChain !== undefined)?.dmgChain || 0) * nextChain;
+  let per = (dmgOp.dmg ?? dmgOp.dmgAll) + G.combat.player.statuses.resonance
+    + chainBonus(nextChain, G.run.relics.includes('cracked-clapper') ? 1 : 0)
+    + chainExtra / hits;
   if (G.combat.player.statuses.muffled > 0) per = Math.floor(per * 0.75);
   if (enemy.statuses.cracked > 0) per = Math.floor(per * 1.5);
   const total = per * hits;
@@ -219,7 +245,8 @@ function mapHTML(G) {
   return `<section class="screen map-screen">
     <div class="map-head">
       <h2>${run.nodeId === null ? 'The tower is drowning. Climb.' : 'Choose your next room'}</h2>
-      <p class="map-stats">11 floors · 32 cards · 10 relics · 1 Bellmother</p>
+      <p class="map-stats">${DEPTH_LINE}</p>
+      <p class="map-sub">Every room is a choice with a price: elites 💀 pay relics, mysteries ❓ gamble, rests 🔥 heal or upgrade.</p>
       <div class="legend">${legend}</div>
     </div>
     <div class="map-board">
@@ -239,6 +266,7 @@ function rewardHTML(G) {
     <p class="panel-sub">${esc(r.sub)}</p>
     ${r.relic ? `<div class="relic-banner">${RELICS[r.relic].icon} <b>${esc(RELICS[r.relic].name)}</b> — ${esc(RELICS[r.relic].text)}</div>` : ''}
     <h3>Choose a card for your deck</h3>
+    <p class="depth-strip">Draft from ${DEPTH.cards} cards · ${DEPTH.relics} relics bend the rules · Chain your plays, or break the peal</p>
     <div class="card-row">${r.cards.map((e, i) => cardHTML(e, { action: `reward-card:${i}` })).join('')}</div>
     <button class="big-btn ghost" data-action="reward-skip">Skip — keep the deck lean</button>
   </section>`;
@@ -338,6 +366,8 @@ function titleHTML(G) {
     </div>
     <h1 class="game-title">NINTH&nbsp;BELL</h1>
     <p class="tagline">A roguelike deckbuilder. Eight bells drowned. Ring the ninth — or join the choir.</p>
+    <p class="title-depth">${DEPTH_LINE}</p>
+    <p class="title-chain">🔔 PEAL CHAIN: same type back to back hits harder — switch type and it breaks</p>
     <div class="title-buttons">
       <button class="big-btn primary" data-action="new-run">🔔 Begin the Climb</button>
       <button class="big-btn ghost" data-action="help">How to Play</button>
@@ -412,11 +442,16 @@ function overlayHTML(G) {
           <li><b>Block</b> 🛡️ absorbs damage but fades each turn. <b>Cracked</b> 💥 takes +50%
             damage. <b>Muffled</b> 🔇 deals 25% less. <b>Echo</b> 🌀 ticks damage every turn.
             <b>Resonance</b> 🔊 adds damage to every hit.</li>
+          <li><b>Peal Chain</b> 🔔 — play cards of the <b>same type</b> back to back and the
+            Chain grows: Attacks deal +Chain per hit, Skills gain +Chain Block.
+            Play a different type and it <b>breaks to zero</b>. Order is a weapon.
+            Beware <b>Waterlogged</b> Curses 🌊: dead cards that Retain in your hand.</li>
           <li><b>Build the deck.</b> After each fight, draft 1 of 3 cards (or skip — lean decks
             draw their best cards more). Elites and relic rooms grant chime relics that bend
             the rules. Rest to heal, or re-cast a card into its stronger form.</li>
-          <li><b>Combos win climbs:</b> Cracked + multi-hit, Block + Resonant Blow,
-            Echo on everything, then just… listen.</li>
+          <li><b>Combos win climbs:</b> Cracked + multi-hit, a ×4 Chain into Cathedral Peal,
+            Block + Resonant Blow, Echo on everything, then just… listen.
+            ${DEPTH_LINE}.</li>
         </ul>
         <button class="big-btn" data-action="close-overlay">Close</button>
       </div></div>`;
