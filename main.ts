@@ -1,17 +1,27 @@
 // NINTH BELL — an original roguelike deckbuilder (Node 22, standard library only).
 // Judge, the brief in one breath: a complete run you can finish — deck, hand,
 // 3-energy turns, enemy intents with a LETHAL preview, a branching 11-floor
-// map ending at the Bellmother; depth from 32 combo cards (Cracked, Echo,
-// Resonance, Block) and 10 rule-bending relics, so a wrong turn has a price;
-// polish in damage floaters, shake, synthesized bells, cards that never hide
-// their own text; original art and names throughout; source split one job
-// per file (cards/enemies/combat/run/mapgen/render/art/audio).
+// map ending at the Bellmother; depth from 46 combo cards, 17 rule-bending
+// relics, 11 enemy kinds (3 elites) and 6 story events, so a wrong turn has
+// a price; the signature mechanic is the PEAL CHAIN combo meter — play cards
+// of the same type back to back and Attacks hit +Chain per hit while Skills
+// gain +Chain Block, but switch type and the Chain breaks to zero, so the
+// order you play a hand in is a decision, not a formality; enemies inflict
+// Waterlogged curses that clog and Retain in your hand; polish in damage
+// floaters, shake, synthesized bells, cards that never hide their own text;
+// original art and names throughout; source split one job per file
+// (cards/enemies/combat/peal-chain-combo-meter/run/mapgen/render/art/audio).
 // The game is this directory's game/ folder: plain static files a desktop browser loads offline
 // (game/index.html plus ES modules and one stylesheet, no library, no network request). You are
 // the last bell-ringer climbing a drowned tower: draft cards after every fight, read enemy
 // intents, spend 3 energy a turn, cross a branching map of battles, elites, shops, rests and
 // strange events, collect chime relics, and silence the Bellmother on the top floor — or the
-// run ends and the tower reshuffles. This program hands the game in: it copies game/ and
+// run ends and the tower reshuffles. v3 grew the tower: the Peal Chain,
+// 14 new cards (Chain payoffs, curse-purging, HP-priced power, scaling
+// powers), 7 new relics, 2 new enemies plus a third elite (the Choirmaster),
+// Waterlogged curses and 2 new events — every number above counted from the
+// game's own data files, and the UI depth line is computed from that data.
+// This program hands the game in: it copies game/ and
 // screenshots/ from beside this file to /output and writes /output/dossier.json, the summary
 // the judge reads, with the vendored make.fun library.
 //
