@@ -1,4 +1,4 @@
-// relics.js — chime relics: passive treasures that bend a run's rules.
+// relics.js — 17 chime relics: passive treasures that bend a run's rules.
 // combat.js and run.js read these ids at the moments named in each text.
 
 export const RELICS = {
@@ -41,6 +41,34 @@ export const RELICS = {
   'wax-earplugs': {
     name: 'Wax Earplugs', icon: '🕯️', price: 120,
     text: 'You cannot gain Muffled or Swaying.',
+  },
+  'metronome-heart': {
+    name: 'Metronome Heart', icon: '💓', price: 165,
+    text: 'Start each fight with 2 Peal Chain.',
+  },
+  'cracked-clapper': {
+    name: 'Cracked Clapper', icon: '🔨', price: 175,
+    text: 'Your Peal Chain bonus is +1 stronger.',
+  },
+  'undertow-bell': {
+    name: 'Undertow Bell', icon: '🌀', price: 155,
+    text: 'Enemies start each fight with 1 Cracked.',
+  },
+  'salt-pouch': {
+    name: 'Salt Pouch', icon: '🧂', price: 135,
+    text: 'Heal 2 HP whenever you play an Exhaust card.',
+  },
+  'fourth-rope': {
+    name: 'The Fourth Rope', icon: '🪢', price: 230,
+    text: 'Gain 1 extra Energy every turn.',
+  },
+  'drowned-key': {
+    name: 'Drowned Key', icon: '🗝️', price: 145,
+    text: 'The chandler charges you 20% less.',
+  },
+  'funeral-drum': {
+    name: 'Funeral Drum', icon: '🥁', price: 185,
+    text: 'Every 3rd card you play each turn deals 4 damage to ALL enemies.',
   },
 };
 
