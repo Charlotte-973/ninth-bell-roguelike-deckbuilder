@@ -1,9 +1,11 @@
 // cards.js — every card in NINTH BELL: name, cost, rarity, art key and an effect
 // written as a list of small operations ("ops") that combat.js interprets.
+// 46 draftable cards + 1 curse (Waterlogged) enemies shuffle into your deck.
 // Keywords shown to the player: Cracked (+50% damage taken), Muffled (25% less
 // damage dealt), Echo (damage at the start of the victim's turn), Resonance
-// (+damage on every hit), Block (absorbs damage, fades each turn), Exhaust
-// (gone for this fight), Retain (stays in hand at end of turn).
+// (+damage on every hit), Chain (the Peal Chain combo meter — see
+// peal-chain-combo-meter.js), Block (absorbs damage, fades each turn),
+// Exhaust (gone for this fight), Retain (stays in hand at end of turn).
 
 export const KEYWORDS = {
   Cracked: 'Takes 50% more damage from attacks.',
@@ -14,6 +16,8 @@ export const KEYWORDS = {
   Exhaust: 'Removed for the rest of this fight.',
   Retain: 'Stays in your hand at the end of your turn.',
   Swaying: 'Gains 25% less Block from cards.',
+  Chain: 'Peal Chain: same type back to back grows it; Attacks deal +Chain per hit, Skills gain +Chain Block. Switching type breaks it.',
+  Curse: 'A dead card enemies put in your deck. Unplayable, and it Retains.',
 };
 
 // op vocabulary (see combat.js runOps):
@@ -24,6 +28,11 @@ export const KEYWORDS = {
 //   {dmgFromBlock:n} damage = n x your Block   {blockPerEnemy:n}
 //   {bonusIfCracked:n} extra damage if target is Cracked
 //   {power:'id'} install a lasting power   {exhaust:true} {retain:true}
+//   {dmgChain:n} +n damage per Chain   {blockChain:n} +n Block per Chain
+//   {gainChain:n} raise the Chain   {drawIfChain:n} draw if Chain >= n
+//   {selfHurt:n} lose HP (a price)   {curseDiscard:n} Waterlogged into discard
+//   {purgeCurse:true} Exhaust a Curse from hand, gain 1 Energy
+//   {dmgAllPerExhaust:n} scaling AoE   {cleanse:true} shed Muffled/Swaying
 
 const C = (id, name, cost, type, rarity, target, art, text, ops, up) =>
   ({ id, name, cost, type, rarity, target, art, text, ops, up });
@@ -140,6 +149,70 @@ export const CARDS = [
     [{ draw: 2 }, { energy: 1 }, { exhaust: true }],
     { cost: 0, text: 'Draw 2 cards. Gain 1 Energy. Exhaust.',
       ops: [{ draw: 2 }, { energy: 1 }, { exhaust: true }] }),
+
+  // ---- the Peal Chain set: order is a weapon ----
+  C('chain-ringer', 'Chain Ringer', 1, 'Attack', 'common', 'enemy', 'bells',
+    'Deal 5 damage, +2 per Chain.', [{ dmg: 5 }, { dmgChain: 1 }],
+    { text: 'Deal 7 damage, +3 per Chain.', ops: [{ dmg: 7 }, { dmgChain: 2 }] }),
+  C('echoing-steps', 'Echoing Steps', 1, 'Skill', 'common', 'none', 'stance',
+    'Gain 4 Block, +2 per Chain.', [{ block: 4 }, { blockChain: 1 }],
+    { text: 'Gain 6 Block, +3 per Chain.', ops: [{ block: 6 }, { blockChain: 2 }] }),
+  C('twin-clappers', 'Twin Clappers', 1, 'Attack', 'common', 'enemy', 'hammers',
+    'Deal 3 damage twice. If Chain ≥ 2, draw 1.',
+    [{ dmg: 3 }, { hits: 2 }, { drawIfChain: 2 }],
+    { text: 'Deal 4 damage twice. If Chain ≥ 2, draw 1.',
+      ops: [{ dmg: 4 }, { hits: 2 }, { drawIfChain: 2 }] }),
+  C('sodden-sleeves', 'Sodden Sleeves', 0, 'Skill', 'common', 'none', 'wave2',
+    'Exhaust a Curse in your hand. Gain 1 Energy.', [{ purgeCurse: true }],
+    { text: 'Exhaust a Curse in your hand. Gain 1 Energy. Draw 1.',
+      ops: [{ purgeCurse: true }, { draw: 1 }] }),
+  C('borrowed-bell', 'Borrowed Bell', 0, 'Skill', 'common', 'none', 'bell',
+    'Gain 2 Energy. Add a Waterlogged Curse to your discard. Exhaust.',
+    [{ energy: 2 }, { curseDiscard: 1 }, { exhaust: true }],
+    { text: 'Gain 2 Energy. Draw 1. Add a Waterlogged Curse to your discard. Exhaust.',
+      ops: [{ energy: 2 }, { draw: 1 }, { curseDiscard: 1 }, { exhaust: true }] }),
+  C('crescendo', 'Crescendo', 2, 'Attack', 'uncommon', 'enemy', 'notes',
+    'Deal 6 damage, +4 per Chain.', [{ dmg: 6 }, { dmgChain: 3 }],
+    { text: 'Deal 8 damage, +5 per Chain.', ops: [{ dmg: 8 }, { dmgChain: 4 }] }),
+  C('held-note', 'Held Note', 1, 'Skill', 'uncommon', 'none', 'moon',
+    'Retain. Gain 8 Block. Gain 1 Chain.',
+    [{ retain: true }, { block: 8 }, { gainChain: 1 }],
+    { text: 'Retain. Gain 11 Block. Gain 1 Chain.',
+      ops: [{ retain: true }, { block: 11 }, { gainChain: 1 }] }),
+  C('rising-tide', 'Rising Tide', 2, 'Power', 'uncommon', 'none', 'wave',
+    'At the start of your turn, gain 1 Resonance.', [{ power: 'rising-tide' }],
+    { cost: 1, text: 'At the start of your turn, gain 1 Resonance.', ops: [{ power: 'rising-tide' }] }),
+  C('rope-and-ruin', 'Rope and Ruin', 1, 'Attack', 'uncommon', 'enemy', 'flame',
+    'Lose 3 HP. Deal 14 damage.', [{ selfHurt: 3 }, { dmg: 14 }],
+    { text: 'Lose 3 HP. Deal 19 damage.', ops: [{ selfHurt: 3 }, { dmg: 19 }] }),
+  C('funeral-march', 'Funeral March', 2, 'Attack', 'uncommon', 'all', 'choir',
+    'Deal 3 damage to ALL per card you have Exhausted this fight.',
+    [{ dmgAllPerExhaust: 3 }],
+    { text: 'Deal 4 damage to ALL per card you have Exhausted this fight.',
+      ops: [{ dmgAllPerExhaust: 4 }] }),
+  C('metronome', 'Metronome', 1, 'Power', 'uncommon', 'none', 'pitch',
+    'At the start of your turn, gain 2 Chain.', [{ power: 'metronome' }],
+    { text: 'At the start of your turn, gain 3 Chain.', ops: [{ power: 'metronome+' }] }),
+  C('cathedral-peal', 'Cathedral Peal', 2, 'Attack', 'rare', 'enemy', 'bigbell',
+    'Deal 8 damage, +6 per Chain. Exhaust.',
+    [{ dmg: 8 }, { dmgChain: 5 }, { exhaust: true }],
+    { text: 'Deal 11 damage, +8 per Chain. Exhaust.',
+      ops: [{ dmg: 11 }, { dmgChain: 7 }, { exhaust: true }] }),
+  C('bellfounders-oath', 'Bellfounder’s Oath', 2, 'Power', 'rare', 'none', 'hammer',
+    'Your Chain never breaks when you switch type. Gain 2 Chain.',
+    [{ power: 'bellfounders-oath' }, { gainChain: 2 }],
+    { cost: 1, text: 'Your Chain never breaks when you switch type. Gain 2 Chain.',
+      ops: [{ power: 'bellfounders-oath' }, { gainChain: 2 }] }),
+  C('silence-itself', 'Silence Itself', 2, 'Skill', 'rare', 'none', 'star',
+    'Shed Muffled and Swaying. Gain 12 Block. Draw 2. Exhaust.',
+    [{ cleanse: true }, { block: 12 }, { draw: 2 }, { exhaust: true }],
+    { cost: 1, text: 'Shed Muffled and Swaying. Gain 12 Block. Draw 2. Exhaust.',
+      ops: [{ cleanse: true }, { block: 12 }, { draw: 2 }, { exhaust: true }] }),
+
+  // ---- the curse: never drafted, only inflicted ----
+  C('waterlogged', 'Waterlogged', 0, 'Curse', 'curse', 'none', 'wave2',
+    'Curse. Unplayable. Retain. It weighs your hand down.',
+    [{ retain: true }, { unplayable: true }], null),
 ];
 
 export const CARD_BY_ID = Object.fromEntries(CARDS.map(c => [c.id, c]));
@@ -152,7 +225,7 @@ export function starterDeck() {
 /** The effective card (upgraded values folded in) for a deck entry {id, up}. */
 export function cardOf(entry) {
   const base = CARD_BY_ID[entry.id];
-  if (!entry.up) return { ...base, up: false };
+  if (!entry.up || !base.up) return { ...base, up: false };
   const u = base.up || {};
   return {
     ...base, up: true,
