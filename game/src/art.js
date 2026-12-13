@@ -167,6 +167,46 @@ const E = {
     <path d="M196 100 L196 140" stroke="#c9b183" stroke-width="4"/>
     <path d="M182 162 Q184 142 196 142 Q208 142 210 162 L214 170 L178 170 Z" fill="#8a6420" stroke="#d9a441" stroke-width="2.5"/>
     <circle cx="110" cy="176" r="9" fill="#9b7ede"/>`,
+  bellringer: `
+    <path d="M58 292 L70 158 Q74 112 110 108 Q146 112 150 158 L162 292 Q110 278 58 292 Z" fill="#2e7d9b"/>
+    <path d="M70 292 L80 166 Q110 178 140 166 L150 292 Q110 284 70 292 Z" fill="#1d5a73"/>
+    <circle cx="110" cy="86" r="33" fill="#c9d8c2"/>
+    <path d="M74 92 Q72 44 110 40 Q148 44 146 92 L132 72 Q110 60 88 72 Z" fill="#123a4a"/>
+    <circle cx="97" cy="88" r="5" fill="#0e2c42"/><circle cx="123" cy="88" r="5" fill="#0e2c42"/>
+    <ellipse cx="110" cy="108" rx="8" ry="11" fill="#0e2c42"/>
+    <path d="M146 150 Q188 128 194 84" stroke="#2e7d9b" stroke-width="17" fill="none" stroke-linecap="round"/>
+    <path d="M194 84 L194 34" stroke="#c9b183" stroke-width="6"/>
+    <path d="M168 66 Q170 30 194 28 Q218 30 220 66 L226 76 L162 76 Z" fill="#d9a441" stroke="#8a6420" stroke-width="3"/>
+    <circle cx="194" cy="84" r="7" fill="#f2d16b"/>
+    <path d="M72 158 Q36 180 34 218" stroke="#2e7d9b" stroke-width="17" fill="none" stroke-linecap="round"/>
+    <circle cx="34" cy="224" r="9" fill="#c9d8c2"/>
+    <path d="M84 210 q26 14 52 0 M84 240 q26 14 52 0" stroke="#6fd3e7" stroke-width="5" fill="none" opacity="0.8"/>`,
+  leech: `
+    <path d="M40 292 Q30 200 62 150 Q86 112 110 66 Q128 34 152 40 Q182 48 176 92 Q172 128 140 150 Q104 176 96 224 Q90 262 104 292 Z" fill="#b84a5e"/>
+    <path d="M40 292 Q30 200 62 150 Q86 112 110 66 Q104 160 84 220 Q72 258 80 292 Z" fill="#93384a"/>
+    <path d="M58 196 q30 16 62 4 M70 156 q30 14 58 2 M92 112 q26 12 48 0" stroke="#e88a9a" stroke-width="6" fill="none"/>
+    <circle cx="138" cy="66" r="26" fill="#c95a6e"/>
+    <ellipse cx="138" cy="72" rx="15" ry="11" fill="#4a1420"/>
+    <path d="M126 66 l5 9 M138 63 v10 M150 66 l-5 9" stroke="#f4eedd" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="126" cy="48" r="5" fill="#2a0a12"/><circle cx="152" cy="48" r="5" fill="#2a0a12"/>
+    <circle cx="66" cy="238" r="9" fill="#e88a9a" opacity="0.75"/><circle cx="96" cy="196" r="7" fill="#e88a9a" opacity="0.75"/>
+    <path d="M30 292 q80 -16 160 0" stroke="#6fd3e7" stroke-width="6" fill="none" opacity="0.7"/>`,
+  choirmaster: `
+    <path d="M52 292 L64 138 Q68 88 110 84 Q152 88 156 138 L168 292 Q110 276 52 292 Z" fill="#5a3a7d"/>
+    <path d="M64 292 L76 148 Q110 162 144 148 L156 292 Q110 284 64 292 Z" fill="#422a5e"/>
+    <ellipse cx="110" cy="60" rx="32" ry="40" fill="#f4eedd"/>
+    <ellipse cx="97" cy="54" rx="6" ry="10" fill="#241438"/><ellipse cx="123" cy="54" rx="6" ry="10" fill="#241438"/>
+    <path d="M94 86 Q110 78 126 86" stroke="#241438" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M76 30 Q110 4 144 30 L138 44 Q110 28 82 44 Z" fill="#2c1a44"/>
+    <path d="M150 132 Q196 108 202 58" stroke="#5a3a7d" stroke-width="18" fill="none" stroke-linecap="round"/>
+    <circle cx="203" cy="54" r="9" fill="#f4eedd"/>
+    <line x1="203" y1="54" x2="216" y2="8" stroke="#f2d16b" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="217" cy="7" r="6" fill="#ffd970"/>
+    <path d="M70 140 Q30 158 26 200" stroke="#5a3a7d" stroke-width="18" fill="none" stroke-linecap="round"/>
+    <circle cx="26" cy="206" r="9" fill="#f4eedd"/>
+    <rect x="84" y="168" width="52" height="66" rx="6" fill="#e9e2d0"/>
+    <path d="M92 186 h36 M92 202 h36 M92 218 h24" stroke="#5a3a7d" stroke-width="5"/>
+    <circle cx="110" cy="128" r="10" fill="#ffd970"/>`,
   bellmother: `
     <path d="M30 292 L44 150 Q48 60 110 54 Q172 60 176 150 L190 292 Z" fill="#7a5518"/>
     <path d="M44 150 Q48 60 110 54 L110 292 L30 292 Z" fill="#96691f"/>
@@ -230,6 +270,7 @@ const ICONS = {
 
 const ART_BG = {
   Attack: ['#4a2118', '#7a3420'], Skill: ['#123a42', '#1d5a66'], Power: ['#2c2145', '#47336e'],
+  Curse: ['#0a1420', '#1d3448'],
 };
 
 export function cardArtSVG(art, type) {
