@@ -2,7 +2,9 @@
 // keys to the engine (combat.js / run.js), turns engine events into floating
 // damage numbers, shakes and bell sounds, and moves between screens.
 // The complete loop: map of 11 floors -> intent-driven card combat (hand,
-// deck, 3 energy) -> draft 1 of 3 -> elites, shops, rests, relics -> boss.
+// deck, 3 energy, the Peal Chain combo meter: same type back to back hits
+// harder, switching type breaks it) -> draft 1 of 3 from 46 cards ->
+// elites, shops, rests, 17 relics, curses -> the Bellmother.
 // ?shot=combat|map|reward|boss&seed=N loads a staged mid-run scene — the
 // game's own code rendering itself, which is how the screenshots were taken.
 
@@ -83,6 +85,10 @@ function showEvents(events) {
       sfx.power();
     } else if (ev.kind === 'energy') {
       add('player', `⚡ +${ev.amount}`, 'block');
+    } else if (ev.kind === 'chain') {
+      if (ev.value >= 2) add('player', `🔔 CHAIN ×${ev.value}`, 'status');
+    } else if (ev.kind === 'curse') {
+      add('player', '🌊 WATERLOGGED!', 'dmg'); sfx.hurt();
     } else if (ev.kind === 'summon') {
       G.message = `${ev.name} answers the call!`;
     } else if (ev.kind === 'enemyAct') {
@@ -335,9 +341,11 @@ function stagedScene(shot, seed) {
     { id: 'splinter-note', up: true }, { id: 'lantern-swing', up: false },
     { id: 'triple-peal', up: false }, { id: 'echo-seed', up: false },
     { id: 'wall-of-sound', up: false }, { id: 'warm-up', up: false },
-    { id: 'find-the-flaw', up: false }, { id: 'ninth-bell', up: false },
+    { id: 'chain-ringer', up: true }, { id: 'cathedral-peal', up: false },
+    { id: 'held-note', up: false }, { id: 'crescendo', up: false },
   );
-  run.relics.push('tide-chime', 'iron-clapper', 'moth-lantern');
+  run.relics.push('tide-chime', 'iron-clapper', 'moth-lantern',
+    'metronome-heart', 'funeral-drum');
 
   if (shot === 'map') {
     // Walk a plausible path so the map shows visited rooms and live choices.
@@ -349,19 +357,20 @@ function stagedScene(shot, seed) {
       node = kids[step === 2 && kids[1] ? 1 : 0];
     }
     run.hp = 54; run.gold = 187;
+    run.relics.push('undertow-bell', 'salt-pouch');
     G.screen = 'map';
     draw();
     return;
   }
   if (shot === 'reward') {
     run.floor = 7; run.hp = 47; run.gold = 203;
-    grantRelic(run, 'echo-jar');
+    grantRelic(run, 'cracked-clapper');
     G.reward = {
       title: 'Elite Silenced!',
-      sub: 'The Iron Confessor folds like a letter. You gather 🪙 68 gold.',
-      cards: [{ id: 'ninth-bell', up: false }, { id: 'perfect-pitch', up: true },
-        { id: 'shatter-choir', up: false }],
-      relic: 'echo-jar',
+      sub: 'The Choirmaster lowers his hand at last. You gather 🪙 72 gold — draft 1 of 3:',
+      cards: [{ id: 'cathedral-peal', up: false }, { id: 'bellfounders-oath', up: false },
+        { id: 'crescendo', up: true }],
+      relic: 'cracked-clapper',
     };
     G.screen = 'reward';
     draw();
@@ -372,38 +381,42 @@ function stagedScene(shot, seed) {
   run.floor = boss ? 11 : 6;
   run.hp = boss ? 41 : 58;
   run.gold = boss ? 96 : 164;
-  G.combatKind = boss ? 'boss' : 'battle';
+  G.combatKind = boss ? 'boss' : 'elite';
   G.combat = startCombat(run,
-    boss ? ['bellmother'] : ['cracked-gargoyle', 'hollow-chorister'], run.rng);
+    boss ? ['bellmother'] : ['choirmaster', 'hollow-chorister'], run.rng);
   const c = G.combat;
   c.turn = boss ? 7 : 4;
   c.energy = 3;
   c.hand = (boss
-    ? ['ninth-bell', 'triple-peal', 'wall-of-sound', 'echo-seed', 'brace']
-    : ['splinter-note', 'triple-peal', 'lantern-swing', 'wall-of-sound', 'quick-chime']
-  ).map(id => ({ id, up: id === 'splinter-note' }));
+    ? ['cathedral-peal', 'twin-clappers', 'held-note', 'sodden-sleeves', 'waterlogged']
+    : ['chain-ringer', 'twin-clappers', 'cathedral-peal', 'held-note', 'waterlogged']
+  ).map(id => ({ id, up: id === 'chain-ringer' }));
+  // Mid-peal: three Attacks in a row built this Chain. One more Attack
+  // swings at ×4 — play Held Note instead and the Chain breaks to zero.
+  c.chain = { value: boss ? 2 : 3, lastType: 'Attack', played: boss ? 2 : 3 };
   c.drawPile = run.deck.slice(0, 9);
   c.discardPile = run.deck.slice(9, 15);
   c.player.block = boss ? 11 : 8;
   c.player.statuses.resonance = boss ? 3 : 2;
   c.powers = ['tolling-stance'];
   if (boss) {
-    c.enemies[0].hp = 84;
+    c.enemies[0].hp = 62; // under 55%: Phase II, new moves unlock
     c.enemies[0].statuses.cracked = 2;
     c.enemies[0].statuses.echo = 6;
-    c.enemies[0].intent = ENEMIES.bellmother.moves[5]; // FINAL PEAL
+    c.enemies[0].statuses.resonance = 3;
+    c.enemies[0].intent = ENEMIES.bellmother.moves[5]; // FINAL PEAL 22
     G.message = 'THE BELLMOTHER: “Little ringer. Come and be rung.”';
+    G.selected = 0; // Cathedral Peal raised at Chain ×2
   } else {
-    c.enemies[0].hp = 29;
-    c.enemies[0].block = 10;
-    c.enemies[0].statuses.cracked = 2;
-    c.enemies[0].statuses.echo = 4;
-    c.enemies[0].intent = ENEMIES['cracked-gargoyle'].moves[1]; // attack 11
+    c.enemies[0].hp = 52;
+    c.enemies[0].statuses.cracked = 1;
+    c.enemies[0].statuses.echo = 3;
+    c.enemies[0].intent = ENEMIES.choirmaster.moves[1]; // Staccato 6x3
     c.enemies[1].hp = 21;
     c.enemies[1].statuses.resonance = 2;
     c.enemies[1].intent = ENEMIES['hollow-chorister'].moves[1]; // 4x2
-    G.message = 'Cracked Gargoyle — Falling Masonry! Block up, or end it first.';
-    G.selected = 1; // Triple Peal raised, targets lit, damage previewed
+    G.message = 'PEAL CHAIN ×3 — one more Attack swings +4/hit. Switch type and it breaks!';
+    G.selected = 2; // Cathedral Peal raised, targets lit, LETHAL previewed
   }
   G.screen = 'combat';
   draw();
