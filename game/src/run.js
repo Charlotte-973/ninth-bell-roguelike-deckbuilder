@@ -1,5 +1,6 @@
-// run.js — one climb of the tower: the run state, card rewards, the
-// chandler's shop, rest sites and the strange events between floors.
+// run.js — one climb of the tower: the run state, card rewards (46 cards
+// to draft from; the Waterlogged curse is inflicted, never offered), the
+// chandler's shop, rest sites and 6 strange events between floors.
 // combat.js fights; this file decides what a victory is worth.
 
 import { CARDS, starterDeck } from './cards.js';
@@ -36,7 +37,7 @@ export function enterNode(run, node) {
 
 /** Three reward cards, rarity weighted by how deep / how dangerous. */
 export function rollCardRewards(run, elite = false) {
-  const pool = CARDS.filter(c => c.rarity !== 'starter');
+  const pool = CARDS.filter(c => c.rarity !== 'starter' && c.rarity !== 'curse');
   const picks = [];
   const used = new Set();
   while (picks.length < 3) {
@@ -79,13 +80,14 @@ export function rollShop(run) {
     .map(entry => {
       const rarity = CARDS.find(c => c.id === entry.id).rarity;
       const base = rarity === 'rare' ? 150 : rarity === 'uncommon' ? 90 : 55;
-      return { entry, price: Math.round(base * (0.9 + run.rng.next() * 0.25)), sold: false };
+      const discount = run.relics.includes('drowned-key') ? 0.8 : 1;
+      return { entry, price: Math.round(base * (0.9 + run.rng.next() * 0.25) * discount), sold: false };
     });
   const relicId = rollRelic(run);
   return {
     cards,
     relic: relicId ? { id: relicId, price: RELICS[relicId].price, sold: false } : null,
-    heal: { price: 45, amount: 24, sold: false },
+    heal: { price: run.relics.includes('drowned-key') ? 36 : 45, amount: 24, sold: false },
   };
 }
 
@@ -161,6 +163,44 @@ export const EVENTS = [
       { label: 'Take the candle', hint: 'Gain 70 gold worth of wax. The moths follow you (lose 6 HP).',
         apply(run) { run.gold += 70; run.hp = Math.max(1, run.hp - 6);
           return 'The moths file a complaint directly onto your face.'; } },
+    ],
+  },
+  {
+    id: 'sunken-metronome', icon: '⏱️', title: 'The Sunken Metronome',
+    text: 'A brass metronome ticks under green water, perfectly in time with ' +
+      'your heartbeat. It is teaching the tower a rhythm. It could teach you.',
+    choices: [
+      { label: 'Learn its rhythm', hint: 'Gain a random Chain card, upgraded.',
+        apply(run) { const chainCards = CARDS.filter(c =>
+            c.ops.some(o => o.dmgChain !== undefined || o.blockChain !== undefined || o.gainChain !== undefined));
+          const card = run.rng.pick(chainCards);
+          run.deck.push({ id: card.id, up: true });
+          return `Your hands learn the beat. Gained ${card.name}+.`; } },
+      { label: 'Hold your breath and listen', hint: 'Heal 12 HP. Lose 40 gold to the water.',
+        apply(run) { run.hp = Math.min(run.maxHp, run.hp + 12);
+          run.gold = Math.max(0, run.gold - 40);
+          return 'The ticking slows your heart to something survivable.'; } },
+      { label: 'Smash it', hint: 'Gain 80 gold. Add a Waterlogged Curse to your deck.',
+        apply(run) { run.gold += 80; run.deck.push({ id: 'waterlogged', up: false });
+          return 'Brass everywhere. So is the water it was holding back.'; } },
+    ],
+  },
+  {
+    id: 'widows-ledger', icon: '📒', title: 'The Widow’s Ledger',
+    text: 'A ledger of every ringer who climbed before you, each name crossed ' +
+      'out in the same careful hand. There is a blank line. It has your size.',
+    choices: [
+      { label: 'Cross out a name above yours', hint: 'Remove a random card. Heal 10 HP.',
+        apply(run) { if (run.deck.length > 5) run.deck.splice(run.rng.int(0, run.deck.length - 1), 1);
+          run.hp = Math.min(run.maxHp, run.hp + 10);
+          return 'Somewhere above, a bell forgets a name. Yours feels lighter.'; } },
+      { label: 'Sign in gold instead', hint: 'Pay 60 gold. Gain a relic.',
+        apply(run) { if (run.gold < 60) return 'The pen hovers over your empty purse, unimpressed.';
+          run.gold -= 60; const r = rollRelic(run);
+          if (!r) return '“You already carry every chime I know.”';
+          grantRelic(run, r); return `Paid in full. A ${RELICS[r].name} is yours.`; } },
+      { label: 'Close the book', hint: 'Nothing happens. Probably.',
+        apply() { return 'The blank line stays blank. For now.'; } },
     ],
   },
 ];
